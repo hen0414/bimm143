@@ -1,0 +1,92 @@
+---
+title: "Class 15: Using AWS Instances"
+author: "Heidi Nguyen (TSS; 200024574)"
+format: pdf 
+---
+
+>Q1. What does the star character accomplish in gunzip *.faa.gz command here? Ask Barry, or your class neighbor, if you are not sure!
+
+The star character in gunzip *.faa.gz command  matches any file name that ends with the .faa.gz extension. This uncompresses all files that end with the .faa.gz at one time instead of having to do the act of uncompressing each file individually.
+
+>Q2. How many sequences are in this mouse.1.protein.faa file? Hint: Try using grep to figure this out…
+
+IT was 57,000 sequences that were in this mouse.1.protein.faa file. I used the function grep -c ">" mouse.1.protein.faa to acheive the answer from the file. 
+
+>Q3. What happens if you run the above head command without the > mm-first.fa part?
+
+If I run the above head commant without the > mm-first.fa part, the output will be printed to DIRECTLY into the terminal instead of being saved to a new file. 
+
+>Q4. What happens if you were to use two ‘>’ symbols (i.e. >> mm-first.fa)?
+
+If I were to use two '>' symbols, it would place the output towards the end of the file, instead of just simply replacing the file which can sometimes result in the sequence accidentally being duplicated.
+
+>Q5. How would you determine how many sequences are in the mm-second.fa file?
+
+To determine how many sequences are in the mm-second.fa file, I would use the command grep -c ">" command again but this time it would be for mm-second.fa. It would be structured as: grep -c ">" mm-second.fa to count the number of sequences in the file. This helps count the number of lines that contain the ">" character,since each FASTA sequence begins with this symbol. Our expected output was 95. 
+
+>Q6. From reading your results into R how many alignments did we generate statistics for in total?
+
+```{r}
+res <- read.delim("mm-second.x.zebrafish.tsv", header = FALSE)
+
+# Set the colnames
+colnames(res) <- c("qseqid", "sseqid", "pident",
+                   "length", "mismatch", "gapopen",
+                   "qstart", "qend", "sstart",
+                   "send", "evalue", "bitscore")
+
+nrow(res)
+```
+
+>Q7. Using the ggplot2 package make a histogram of the bitscore values. What do you notice here? Recall that larger bitscores are better. What are the 6 number summary statistics of these bitscore values?
+
+```{r}
+library(ggplot2)
+
+ggplot(res) +
+  aes(x = bitscore) +
+  geom_histogram()
+```
+```{r}
+summary(res$bitscore)
+```
+From the plot, we notice that most of these bitscores are clustered around 150-300, with the highest frequency being around 225-250. Moreover, it stretches out with a tail more on the right side, which means that only few laignments actualy have high bitscores.
+
+>Q8. From a new plot determine if there is a straightforward relationship between percent identity (pident) and bitscore (bitscore) for the alignments we generated (i.e. a plot of pident vs bitscore)?
+
+```{r}
+ggplot(res) +
+  aes(x = pident, y = bitscore) +
+  geom_point(alpha=0.3) +
+  geom_smooth(method = "lm", se = FALSE, color = "blue") +
+  labs(title = "Percent Identity vs Bitscore",
+       x = "Percent Identity",
+       y = "Bitscore")
+```
+Based on the scatterplot, there is a positive relationship between the two variables of percent identity and bitscore. However, because the points are scattered, it means that percent identity is not an 100% confident/strong predictor of the bitscore. 
+
+
+>Q9. Finally, generate the following plot with associated trend line?
+
+```{r}
+ggplot(res) +
+  aes(x = pident * length, y = bitscore) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(x = "Percent Identity * Alignment Length",
+       y = "Bit Score")
+```
+
+
+>Q10. Can you generate a similar plot with -log(evalue) on the y-axis? Why do we typically work with -log values in this case? Note that an E-value of exactly 0 gives Inf here, so those points will be dropped from your plot.
+
+```{r}
+ggplot(res) +
+  aes(x = pident * length, y = -log(evalue)) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(x = "Percent Identity * Alignment Length",
+       y = "-log(E-value)")
+```
+
+We work with negative log values here because usually e values are such small numbers that comparison of them gets difficult. However, when we take the negative log, it makes the values easier to compare and also makes it easier to visualize the data in a plot.
