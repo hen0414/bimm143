@@ -15,4 +15,4 @@ My classwork for [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F26
 - Class 13: [RNA-Seq analysis mini-project](BIMM%20Lab%2013/class14.html)
 - Class 15: [Essential UNIX for bioinformatics](BIMM%20Lab%2015/Class15.html)
 - Class 17: [Genome informatics](BIMM%20LAB%2017/class17.html)
-- Class 19: Mini Project: Investigating Pertussis Resurgence
+- Class 19: [Pertussis and the CMI-PB Project](BIMM%20Lab%2019/class19.html)
